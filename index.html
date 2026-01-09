@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Read faster with RSVP - Rapid Serial Visual Presentation">
+  <title>Glance — Speed Reader</title>
+
+  <!-- Preconnect to Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    /* Override font-stack with Inter */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Glance</h1>
+      <p class="subtitle">Read at the speed of thought</p>
+    </header>
+
+    <!-- Input Section -->
+    <section id="input-section" class="input-section">
+      <div class="input-tabs">
+        <button class="tab-btn active" data-tab="text">Text</button>
+        <button class="tab-btn" data-tab="url">URL</button>
+      </div>
+
+      <div class="tab-content">
+        <div id="text-tab" class="tab-pane active">
+          <textarea
+            id="text-input"
+            placeholder="Paste any text you want to read faster..."
+            rows="8"
+            spellcheck="false"
+          ></textarea>
+        </div>
+
+        <div id="url-tab" class="tab-pane">
+          <input
+            type="url"
+            id="url-input"
+            placeholder="https://example.com/article"
+            spellcheck="false"
+          >
+          <p class="url-hint">We'll extract the main content automatically</p>
+        </div>
+      </div>
+
+      <button id="start-btn" class="primary-btn">Begin Reading</button>
+    </section>
+
+    <!-- Reader Section -->
+    <section id="reader-section" class="reader-section hidden">
+      <!-- RSVP Display -->
+      <div class="rsvp-container">
+        <div class="rsvp-display">
+          <div class="focus-line"></div>
+          <div id="word-display" class="word-display">
+            <span class="before"></span><span class="orp"></span><span class="after"></span>
+          </div>
+          <div class="focus-line"></div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-container">
+        <div id="progress-bar" class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="progress-info">
+          <span id="word-count">0 / 0 words</span>
+          <span id="time-remaining">~0 min remaining</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button id="back-btn" class="control-btn" title="Back to start" aria-label="Go to start">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="19 20 9 12 19 4 19 20"></polygon>
+            <line x1="5" y1="19" x2="5" y2="5"></line>
+          </svg>
+        </button>
+
+        <button id="rewind-btn" class="control-btn" title="Rewind 10 words" aria-label="Rewind">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 19 2 12 11 5 11 19"></polygon>
+            <polygon points="22 19 13 12 22 5 22 19"></polygon>
+          </svg>
+        </button>
+
+        <button id="play-pause-btn" class="control-btn play-btn" title="Play/Pause" aria-label="Play or Pause">
+          <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 3 20 12 6 21 6 3"></polygon>
+          </svg>
+          <svg id="pause-icon" viewBox="0 0 24 24" fill="currentColor" class="hidden">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
+
+        <button id="forward-btn" class="control-btn" title="Forward 10 words" aria-label="Forward">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 19 22 12 13 5 13 19"></polygon>
+            <polygon points="2 19 11 12 2 5 2 19"></polygon>
+          </svg>
+        </button>
+
+        <button id="reset-btn" class="control-btn" title="New text" aria-label="Start new reading">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Speed Control -->
+      <div class="speed-control">
+        <label for="speed-slider">
+          <span id="speed-value">300</span> WPM
+        </label>
+        <input
+          type="range"
+          id="speed-slider"
+          min="150"
+          max="800"
+          value="300"
+          step="10"
+        >
+        <div class="speed-labels">
+          <span>Slower</span>
+          <span>Faster</span>
+        </div>
+      </div>
+
+      <!-- Saved Progress Indicator -->
+      <div id="saved-indicator" class="saved-indicator hidden">
+        Progress saved
+      </div>
+
+      <!-- Keyboard hints -->
+      <div class="keyboard-hints">
+        <div class="keyboard-hint">
+          <kbd>Space</kbd>
+          <span>Play/Pause</span>
+        </div>
+        <div class="keyboard-hint">
+          <kbd>←</kbd><kbd>→</kbd>
+          <span>Navigate</span>
+        </div>
+        <div class="keyboard-hint">
+          <kbd>↑</kbd><kbd>↓</kbd>
+          <span>Speed</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resume Modal -->
+    <div id="resume-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2>Welcome back</h2>
+        <p>You have saved progress.</p>
+        <p id="resume-info"></p>
+        <div class="modal-buttons">
+          <button id="restart-btn" class="secondary-btn">Start Over</button>
+          <button id="resume-btn" class="primary-btn">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

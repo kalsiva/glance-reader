@@ -61,6 +61,8 @@ Force3 is a discipline tool for leadership teams. It forces leaders to commit to
   - Who is blocked
   - Completion rates per person (4-week rolling)
   - Priorities carried forward 2+ times (flag)
+  - **Orphaned priorities** - priorities that don't connect to company goals
+  - **Competing priorities** - overlapping/conflicting priorities across team members
   - Aggregate team patterns
 
 ---
@@ -278,10 +280,38 @@ LOGIN ──▶ ADMIN DASHBOARD ──▶ [Click user] ──▶ View user's wee
 │  • Mike Torres: 50% completion rate (below 60% threshold)           │
 │  • Raj Patel: "Hiring plan" carried forward 3x                      │
 │                                                                      │
+│  🔀 COMPETING PRIORITIES (potential conflicts)                       │
+│  ─────────────────────────────────────────────────────────────────  │
+│  • Sarah + Mike both working on "US expansion" - coordinate?        │
+│  • Raj "Hire 3 engineers" vs James "Reduce headcount costs"         │
+│                                                                      │
+│  ❓ ORPHANED PRIORITIES (not linked to company goals)                │
+│  ─────────────────────────────────────────────────────────────────  │
+│  • Lisa: "Reorganize team wiki" - how does this drive outcomes?     │
+│  • James: "Attend industry conference" - what's the deliverable?    │
+│                                                                      │
 │  [View My Priorities]                                                │
 │                                                                      │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+### Orphaned Priority Detection
+
+A priority is flagged as "orphaned" if:
+1. It doesn't mention a metric or number
+2. It uses vague verbs (organize, attend, review, explore) without clear outcomes
+3. AI analysis suggests it doesn't connect to company OKRs/goals
+
+The AI can scan all priorities and flag ones that seem disconnected.
+
+### Competing Priority Detection
+
+Priorities are flagged as "competing" if:
+1. Multiple people have similar keywords (e.g., both mention "US expansion")
+2. Priorities seem to work against each other (hire vs cut costs)
+3. Same resource/dependency mentioned by multiple people
+
+This helps you spot coordination needs before they become blockers.
 
 ---
 
@@ -341,6 +371,8 @@ LOGIN ──▶ ADMIN DASHBOARD ──▶ [Click user] ──▶ View user's wee
 - [ ] Flags: late planning, blocked, low completion rate, carried 2+
 - [ ] Click to view user's week detail
 - [ ] Aggregate stats (team completion rate, common blockers)
+- [ ] **Orphaned priority detection** (AI flags priorities without clear outcomes)
+- [ ] **Competing priority detection** (similar keywords, conflicting goals)
 - [ ] Link to own priorities
 
 ### Phase 7: Polish

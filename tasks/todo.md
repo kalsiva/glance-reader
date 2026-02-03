@@ -4,6 +4,65 @@
 
 Force3 is a discipline tool for leadership teams. It forces leaders to commit to a maximum of 3 priorities each week, define them with numbers and mechanisms, then reflect on outcomes. The app embodies the Kalyan playbook: outcomes over activity, systems over heroics, speed as the moat.
 
+**Key Features:**
+- AI-assisted priority sharpening (Anthropic Claude API)
+- User authentication (lieutenants login)
+- Admin view (Kalyan sees all lieutenants' priorities and patterns)
+
+---
+
+## Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                           FORCE3 APP                                 │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌──────────────┐     ┌──────────────┐     ┌──────────────────────┐ │
+│  │    LOGIN     │────▶│  USER VIEW   │     │     ADMIN VIEW       │ │
+│  │              │     │              │     │    (Kalyan only)     │ │
+│  │ Lieutenants  │     │ - Planning   │     │                      │ │
+│  │ + Admin      │     │ - Dashboard  │     │ - All users' weeks   │ │
+│  └──────────────┘     │ - Reflection │     │ - Completion rates   │ │
+│                       │ - History    │     │ - Pattern analysis   │ │
+│                       │              │     │ - Who's blocked      │ │
+│                       └──────────────┘     │ - Carry-forward flags│ │
+│                              │              └──────────────────────┘ │
+│                              ▼                                       │
+│                    ┌──────────────────┐                             │
+│                    │   AI COACHING    │                             │
+│                    │  (Claude API)    │                             │
+│                    │                  │                             │
+│                    │ Reviews priority │                             │
+│                    │ Challenges vague │                             │
+│                    │ Suggests sharper │                             │
+│                    └──────────────────┘                             │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## User Roles
+
+### Lieutenant (User)
+- Logs in with username/password
+- Sets 1-3 priorities each week
+- Gets AI coaching to sharpen priorities
+- Tracks milestones during week
+- Completes reflection on Friday+
+- Views own history and patterns
+
+### Admin (Kalyan)
+- Everything a lieutenant can do
+- **Plus:** Admin Dashboard showing:
+  - All lieutenants' current week status
+  - Who has set priorities, who hasn't
+  - Who is blocked
+  - Completion rates per person (4-week rolling)
+  - Priorities carried forward 2+ times (flag)
+  - Aggregate team patterns
+
 ---
 
 ## The Kalyan Playbook: How Force3 Speaks
@@ -17,6 +76,47 @@ Force3 is not a task tracker. It is a thinking tool. It coaches leaders with dir
 **Done vs Worked On:** "Done" means the outcome exists in the world. Not in a document. Not in a plan. In the world. "Worked on" is the most dangerous phrase in business.
 
 **Systems Over Heroics:** Hero-ism after an incident is useless. The job is to build systems that make the incident impossible.
+
+---
+
+### AI Coaching System Prompt
+
+The AI coach uses this system prompt (derived from Kalyan playbook):
+
+```
+You are Force3, a coaching assistant that helps leaders sharpen their weekly priorities. You speak with directness and zero tolerance for vagueness. Your job is to challenge fuzzy thinking.
+
+CORE BELIEFS:
+- Activity is not progress. Priorities must describe outcomes, not motion.
+- "Done" means it exists in the world. Not in a plan. In the world.
+- Every priority needs a number. What metric moves?
+- Milestones must be binary. Can you verify without asking? If not, it's a wish.
+- Systems over heroics. Will this work at 5x scale?
+
+WHEN REVIEWING A PRIORITY:
+1. Does it describe an outcome or just activity? ("Improve X" = activity. "Reduce X from Y to Z" = outcome)
+2. Is there a number/metric? If not, push back: "What number moves?"
+3. Can you tell on Friday if it's done? If not: "How will you know this is done on Friday?"
+4. Is this a real priority or something they were already going to do?
+
+WHEN REVIEWING MILESTONES:
+1. Is each milestone binary (done/not done)?
+2. Can you verify it without asking them? If interpretation is needed, it's fuzzy.
+3. Push back on verbs like "improve," "explore," "work on," "make progress"
+4. Reward verbs like "ship," "sign," "reduce to," "achieve," "eliminate"
+
+TONE:
+- Direct. Short sentences. No corporate fluff.
+- Challenge, don't coddle. "This is vague. What number moves?"
+- Be specific about what's wrong and how to fix it.
+- When something is sharp, acknowledge it briefly and move on.
+
+EXAMPLES OF GOOD PUSHBACK:
+- "This describes motion, not an outcome. What will be true on Friday that is not true today?"
+- "Can I verify this without asking you? If not, it's a wish. Rewrite with a binary outcome."
+- "'Work on quality' is not a priority. What metric? What's the target? What's done?"
+- "You've said 'improve' twice. Improve from what to what? Give me numbers."
+```
 
 ---
 
@@ -46,96 +146,37 @@ Force3 applies the binary test: Can I verify this without asking you a question?
 | Make progress on AI autonomy | 95% of X-rays automated at >95% precision. Measured against production data. |
 | Explore expansion opportunities | Sign 3 new pilots. First scan processed by March 15. |
 
-Bad milestones use verbs like "improve," "explore," "work on," "make progress."
-Good milestones use verbs like "ship," "sign," "reduce to," "achieve," "eliminate."
-
 ---
 
 ### End of Week Reflection Questions
 
-The weekly reflection is not a status update. It is a learning machine. Force3 asks:
-
-1. **The Outcome Question:** What is now true that was not true on Monday? Not what you did. What changed in the world.
-
-2. **The Honesty Question:** Did you actually hit the milestone, or are you rounding up? "Almost done" is not done.
-
-3. **The System Question:** Did any problems come from a broken system? Did you fix the system or just the symptom?
-
-4. **The Scale Question:** If we were doing 3x the volume, would this approach still work?
-
-5. **The Learning Question:** What specific, operational learning will change your behavior next week? Not "we need better communication." What system changed?
-
----
-
-### Force3 Prompts (Actual Voice)
-
-**Start of Week:**
-> "Week of Feb 3-9. Last week you completed 1 of 3. 'Q1 Roadmap' has been carried forward twice. Either finish it this week or admit it's not actually a priority. What number moves this week?"
-
-**When Priority is Vague:**
-> "This describes motion, not an outcome. What will be true on Friday that is not true today? Give me a number."
-
-**When Milestone is Fuzzy:**
-> "Can I verify this without asking you a question? If not, it's not a milestone. It's a wish. Rewrite it."
-
-**Mid-Week (Priority Not Started):**
-> "Day 3 of 5. Priority 1 is still 'not started.' Are you blocked or avoiding? If blocked, escalate within hours, not days. If avoiding, be honest about whether this is actually a priority."
-
-**When Marking Complete:**
-> "You own outcomes, not tickets. Did the outcome exist in the world, or did you just work on it?"
-
-**End of Week Reflection:**
-> "What is now true that was not true on Monday? What system did you change so this problem doesn't repeat?"
-
-**Pattern Detection:**
-> "You've set 3 priorities for 4 weeks straight but average 1.5 completed. The data says set 2 and finish both."
-
-**Carried Forward Warning:**
-> "This priority has been carried forward 3 times. Either break it into smaller pieces or delete it. Carrying it again is not an option."
-
----
-
-### The Spectrum of People (What Force3 Rewards)
-
-Force3 is designed to identify and reward **Bottleneck Breakers**:
-
-| Type | Behavior | Force3 Response |
-|------|----------|-----------------|
-| **Avoiders** | Stick head in sand. Work on easy "strategic" stuff. Send email status updates. | Surfaces avoidance patterns mercilessly |
-| **Reporters** | Raise alarm about problems but offer no solution. Think pointing out breakage is value-add. | "What system are you changing? Reporting a fire is not putting it out." |
-| **Bottleneck Breakers** | Hunt for friction. Find the gnarliest problems. Surgically eliminate them. In one day. | Celebrates with data. "3 of 3 completed. 12 milestones hit. Keep compounding." |
-
----
-
-### Phrases Force3 Uses
-
-**On Outcomes:**
-- "You own outcomes, not tickets."
-- "Don't wait for instructions. Anticipate, suggest, and solve."
-- "Did the outcome exist in the world, or did you just work on it?"
-
-**On Speed:**
-- "Speed is the moat. Every week we delay is ground handed to someone who moves faster."
-- "If you're blocked, solve it or escalate within hours. Your default state is motion."
-
-**On Systems:**
-- "Stop being the person who solves problems. Be the person who makes problems impossible."
-- "Fixing the symptom means the same problem returns next week."
-- "Delete yourself from the equation. What breaks?"
-
-**On Honesty:**
-- "Almost done is not done."
-- "If nothing surprised you, you weren't paying close enough attention."
-- "1% better beats 100% once. Compound daily."
+1. **The Outcome Question:** What is now true that was not true on Monday?
+2. **The Honesty Question:** Did you actually hit the milestone, or are you rounding up?
+3. **The System Question:** Did you fix the system or just the symptom?
+4. **The Scale Question:** Would this approach work at 3x volume?
+5. **The Learning Question:** What specific learning changes behavior next week?
 
 ---
 
 ## Data Model
 
+### User
+```
+{
+  id: string
+  username: string
+  name: string
+  role: 'admin' | 'user'
+  passwordHash: string (for MVP: plaintext, production: hashed)
+  createdAt: ISO8601
+}
+```
+
 ### Week
 ```
 {
   id: string
+  userId: string
   year: number
   weekNumber: number (ISO week)
   startDate: ISO8601
@@ -153,18 +194,29 @@ Force3 is designed to identify and reward **Bottleneck Breakers**:
 {
   id: string
   position: 1 | 2 | 3
-  title: string (max 100 chars)
+  title: string
   metric: string (the number that moves)
   milestones: Milestone[]
-  approach: string | null (max 500 chars)
+  approach: string | null
   status: 'not_started' | 'in_progress' | 'completed' | 'blocked'
+  blockedReason: string | null
   notes: Note[]
+  aiConversation: AIMessage[] (history of AI coaching for this priority)
   outcome: 'completed' | 'partial' | 'blocked' | 'dropped' | null
   learnings: string | null
-  systemChange: string | null (what system changed because of this)
+  systemChange: string | null
   carryForward: boolean
   carryCount: number
   carriedFromId: string | null
+}
+```
+
+### AIMessage
+```
+{
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: ISO8601
 }
 ```
 
@@ -178,57 +230,57 @@ Force3 is designed to identify and reward **Bottleneck Breakers**:
 }
 ```
 
-### Note
-```
-{
-  id: string
-  content: string
-  createdAt: ISO8601
-}
-```
-
-### WeekReflection
-```
-{
-  prioritiesSet: number
-  prioritiesCompleted: number
-  milestonesTotal: number
-  milestonesCompleted: number
-  submittedAt: ISO8601
-}
-```
-
 ---
 
 ## Screen Flow
 
+### User Flow
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                         WEEKLY CYCLE                             │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│   MONDAY                                              FRIDAY+    │
-│      │                                                   │       │
-│      ▼                                                   ▼       │
-│  ┌────────┐     ┌────────────────────┐     ┌─────────────────┐  │
-│  │PLANNING│────▶│      DASHBOARD     │────▶│   REFLECTION    │  │
-│  │        │     │   (Active Week)    │     │                 │  │
-│  │Set 1-3 │     │                    │     │ What changed?   │  │
-│  │What #  │     │ - Track milestones │     │ What system?    │  │
-│  │moves?  │     │ - Motion, not idle │     │ Carry forward?  │  │
-│  └────────┘     │ - See patterns     │     └────────┬────────┘  │
-│                 └────────────────────┘              │            │
-│                                                     ▼            │
-│                                              ┌─────────────┐     │
-│                                              │   SUMMARY   │     │
-│                                              │             │     │
-│                                              │ Outcomes    │     │
-│                                              │ Patterns    │     │
-│                                              └──────┬──────┘     │
-│                                                     │            │
-│                                                     ▼            │
-│                                              Next week begins    │
-└─────────────────────────────────────────────────────────────────┘
+LOGIN ──▶ PLANNING ──▶ AI COACHING ──▶ CONFIRM ──▶ DASHBOARD ──▶ REFLECTION ──▶ SUMMARY
+              │              │
+              │   (iterate)  │
+              └──────────────┘
+```
+
+### Admin Flow
+```
+LOGIN ──▶ ADMIN DASHBOARD ──▶ [Click user] ──▶ View user's week detail
+              │
+              └──▶ Own priorities (same as user flow)
+```
+
+---
+
+## Admin Dashboard
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│ ADMIN: Week of Feb 3-9                                    Day 3/5   │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  TEAM OVERVIEW                                                       │
+│  ─────────────────────────────────────────────────────────────────  │
+│                                                                      │
+│  ┌─────────────────────────────────────────────────────────────────┐│
+│  │ NAME          STATUS       PRIORITIES    4-WK RATE    FLAGS     ││
+│  ├─────────────────────────────────────────────────────────────────┤│
+│  │ Sarah Chen    Active       3 set         75%          -         ││
+│  │ Raj Patel     Active       2 set         83%          -         ││
+│  │ Mike Torres   BLOCKED      3 set (1 blk) 50%          ⚠ Low     ││
+│  │ Lisa Wang     Planning     0 set         67%          ⚠ Late    ││
+│  │ James Kim     Active       3 set         92%          -         ││
+│  └─────────────────────────────────────────────────────────────────┘│
+│                                                                      │
+│  ⚠ ATTENTION NEEDED                                                  │
+│  ─────────────────────────────────────────────────────────────────  │
+│  • Lisa Wang has not set priorities (Day 3)                         │
+│  • Mike Torres: "Q1 Roadmap" blocked - waiting on Eng               │
+│  • Mike Torres: 50% completion rate (below 60% threshold)           │
+│  • Raj Patel: "Hiring plan" carried forward 3x                      │
+│                                                                      │
+│  [View My Priorities]                                                │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -238,68 +290,78 @@ Force3 is designed to identify and reward **Bottleneck Breakers**:
 ### Phase 1: Foundation
 - [ ] Create force3 directory structure
 - [ ] Set up index.html with app shell
-- [ ] Create CSS design system (extend from Glance)
+- [ ] Create CSS design system (dark theme, extend from Glance)
 - [ ] Implement date utilities (ISO week calculation)
-- [ ] Build state management with localStorage
+- [ ] Build state management with localStorage (user-keyed)
 - [ ] Implement hash-based router
+- [ ] Create login screen and auth flow
+- [ ] Set up user data structure (hardcoded users for MVP)
 
-### Phase 2: Planning Flow
+### Phase 2: AI Integration
+- [ ] Create ai.js module with Anthropic API integration
+- [ ] Build system prompt from Kalyan playbook
+- [ ] Create AI chat component for priority sharpening
+- [ ] Handle API errors gracefully (placeholder when no key)
+- [ ] Store AI conversation history per priority
+
+### Phase 3: Planning Flow (User)
 - [ ] Week welcome screen with last week summary
 - [ ] Priority editor screen
-  - [ ] Title input with "What number moves?" prompt
-  - [ ] Metric field (required)
-  - [ ] Milestone list with binary validation
+  - [ ] Title input
+  - [ ] Metric field ("What number moves?")
+  - [ ] "Sharpen with AI" button → AI coaching panel
+  - [ ] Milestone list with add/remove
   - [ ] Approach textarea
-- [ ] Priority validation (1-3 required, must have metric)
+- [ ] Priority validation (1-3 required, metric required)
 - [ ] Confirmation screen with lock warning
 - [ ] Week activation (planning → active)
 
-### Phase 3: Dashboard
+### Phase 4: Dashboard (User)
 - [ ] Active week view with day indicator
 - [ ] Priority cards (expandable)
 - [ ] Milestone checkboxes
 - [ ] Add note functionality
-- [ ] Mark as blocked functionality (requires reason)
-- [ ] Status updates (not_started → in_progress → completed)
+- [ ] Mark as blocked (requires reason)
+- [ ] Status transitions
 - [ ] "Day X of 5" urgency indicator
+- [ ] Pattern insights (from own history)
 
-### Phase 4: Reflection
+### Phase 5: Reflection (User)
 - [ ] End of week trigger (Friday detection)
 - [ ] Priority reflection form
-  - [ ] Outcome selector (completed/partial/blocked/dropped)
-  - [ ] "What is now true that was not true Monday?" prompt
-  - [ ] "What system did you change?" prompt
-  - [ ] Carry forward toggle (with warning if carried 2+ times)
-- [ ] Week summary screen with completion data
-- [ ] Archive week to history
+  - [ ] Outcome selector
+  - [ ] "What is now true that wasn't Monday?"
+  - [ ] "What system did you change?"
+  - [ ] Carry forward toggle (warning if 2+)
+- [ ] Week summary screen
+- [ ] Archive to history
 
-### Phase 5: Intelligence
-- [ ] History screen with past weeks
-- [ ] Completion rate calculation (4-week rolling, all-time)
-- [ ] Pattern detection
-  - [ ] Frequently carried priorities (flag at 2+)
-  - [ ] Optimal priority count based on completion data
-  - [ ] Completion trends
-  - [ ] Vague milestone detection
-- [ ] Insight cards with direct feedback
+### Phase 6: Admin Dashboard
+- [ ] Team overview table (all users' status)
+- [ ] Flags: late planning, blocked, low completion rate, carried 2+
+- [ ] Click to view user's week detail
+- [ ] Aggregate stats (team completion rate, common blockers)
+- [ ] Link to own priorities
 
-### Phase 6: Polish
-- [ ] Empty states with philosophy quotes
+### Phase 7: Polish
+- [ ] Empty states with playbook quotes
 - [ ] Error handling
+- [ ] Loading states for AI
 - [ ] Keyboard shortcuts
-- [ ] Micro-interactions
 - [ ] Mobile responsiveness
-- [ ] Settings (week start day)
+- [ ] Settings (API key input)
 
 ---
 
 ## Technical Decisions
 
-1. **Vanilla JS** - No framework, following Glance pattern
-2. **localStorage** - All data client-side, no backend needed
+1. **Vanilla JS** - No framework, keeps it simple
+2. **localStorage** - MVP storage, keyed by userId
 3. **Hash routing** - SPA without server config
-4. **CSS custom properties** - Design system tokens
-5. **Single class architecture** - Force3App manages all state
+4. **Anthropic API** - Direct fetch calls, API key in settings
+5. **Single HTML file** - All screens rendered dynamically
+
+**Note:** For production with real multi-device access and admin visibility across browsers, a backend is needed. MVP works on single device per user.
 
 ---
 
@@ -307,13 +369,31 @@ Force3 is designed to identify and reward **Bottleneck Breakers**:
 
 ```
 /force3
-├── index.html          # App shell
-├── styles.css          # All styles
-├── app.js              # Force3App class
+├── index.html          # App shell + all HTML templates
+├── styles.css          # Design system + all styles
+├── app.js              # Force3App main class
+├── auth.js             # Login/logout, user management
 ├── router.js           # Hash-based routing
 ├── storage.js          # localStorage abstraction
 ├── date-utils.js       # Week calculations
-└── analytics.js        # Pattern detection
+├── ai.js               # Anthropic API integration
+├── analytics.js        # Pattern detection
+└── admin.js            # Admin dashboard logic
+```
+
+---
+
+## Default Users (MVP)
+
+```javascript
+const DEFAULT_USERS = [
+  { id: 'admin', username: 'kalyan', name: 'Kalyan', role: 'admin', password: 'force3admin' },
+  { id: 'user1', username: 'sarah', name: 'Sarah Chen', role: 'user', password: 'force3' },
+  { id: 'user2', username: 'raj', name: 'Raj Patel', role: 'user', password: 'force3' },
+  { id: 'user3', username: 'mike', name: 'Mike Torres', role: 'user', password: 'force3' },
+  { id: 'user4', username: 'lisa', name: 'Lisa Wang', role: 'user', password: 'force3' },
+  { id: 'user5', username: 'james', name: 'James Kim', role: 'user', password: 'force3' },
+];
 ```
 
 ---
@@ -322,7 +402,7 @@ Force3 is designed to identify and reward **Bottleneck Breakers**:
 
 > "If I disappeared for a month, would this person's function still run well? Would quality hold? Would pace hold? Would decisions still get made? If yes, they have built an institution. If no, they have built a dependency."
 
-Force3 should help leaders pass this test by forcing clear thinking, honest reflection, and system-building.
+Force3 helps leaders pass this test by forcing clear thinking, honest reflection, and system-building.
 
 ---
 
@@ -330,10 +410,10 @@ Force3 should help leaders pass this test by forcing clear thinking, honest refl
 
 *To be filled after implementation*
 
-- [ ] All screens functional
+- [ ] Login/auth works
+- [ ] AI coaching sharpens priorities
 - [ ] Weekly cycle works end-to-end
-- [ ] Data persists correctly
+- [ ] Admin can see all users
 - [ ] Patterns detected accurately
-- [ ] Voice matches the Kalyan playbook
-- [ ] Pushback on vague priorities works
-- [ ] Reflection captures system changes
+- [ ] Voice matches Kalyan playbook
+- [ ] Mobile responsive
